@@ -52,7 +52,7 @@ class AuthenticatedSessionController extends Controller
             
                 // ยิง request ไปเช็คกับ Google
                 $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
-                    'secret' => env('GOOGLE_RECAPTCHA_SECRET'), // key ลับของคุณ (เก็บใน .env)
+                    'secret' => config('services.recaptcha.google_secret'), // key ลับของคุณ (เก็บใน .env)
                     'response' => $request->input('g-recaptcha-response'),
                     'remoteip' => $request->ip(), // IP ผู้ใช้ (optional)
                 ]);
