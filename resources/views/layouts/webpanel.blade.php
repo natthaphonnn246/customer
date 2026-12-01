@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="icon" type="image/x-icon" href="{{ asset('cms-v1.ico') }}">
-    <title>@yield('title', 'CMS')</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ time() }}">
+    <title>@yield('title', 'CMS-Vmdrug')</title>
 
     {{-- CSS / JS --}}
  {{--    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -50,6 +50,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
 
+    body {
+        visibility: hidden;
+    }
+
     .sidebar-scroll::-webkit-scrollbar {
         width: 8px;
     }
@@ -87,7 +91,14 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     @stack('scripts')
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.body.style.visibility = 'visible';
+        });
+    </script>
+    
 </body>
+
 </html>

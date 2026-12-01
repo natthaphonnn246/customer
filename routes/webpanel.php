@@ -49,9 +49,7 @@
     use App\Http\Controllers\PromotionController;
     use App\Http\Controllers\TestDatabaseController;
 
-// test db
-Route::get('/test-db', [TestDatabaseController::class, 'test']);
-Route::middleware('statusOnline', 'block.ai')->group(function (){
+Route::middleware(['statusOnline', 'block.ai'])->group(function (){
 
     //redirect LineOA
     Route::get('/account/profile', [LineController::class, 'loginLine'])->middleware('auth', 'status','maintenance')->name('portal.account.profile');
@@ -61,7 +59,7 @@ Route::middleware('statusOnline', 'block.ai')->group(function (){
         })->middleware(['auth', 'role','status','rights_area', 'verified'])->name('dashboard');
 
     //webpanel routes;
-    Route::middleware('auth', 'role','status', 'verified')->group(function () {
+    Route::middleware(['auth', 'role','status', 'verified'])->group(function () {
 
         // Route::get('webpanel', [UserController::class, 'admin'])->name('webpanel');
 
@@ -250,7 +248,7 @@ Route::middleware('statusOnline', 'block.ai')->group(function (){
     });
 
     //report seller;
-    Route::middleware('auth', 'role','status', 'verified')->group(function () {
+    Route::middleware(['auth', 'role','status', 'verified'])->group(function () {
 
         //product
         Route::name('webpanel.product.')->prefix('webpanel/product')->group(function () {
@@ -418,7 +416,7 @@ Route::middleware('statusOnline', 'block.ai')->group(function (){
 
 });
     //webpanel-promotion
-    Route::name('webpanel.promotion.')->prefix('webpanel')->middleware('auth', 'role','status', 'verified')->group(function () {
+    Route::name('webpanel.promotion.')->prefix('webpanel')->middleware(['auth', 'role','status', 'verified'])->group(function () {
         Route::name('product.')->prefix('promotion-view')->group(function () {
 
             Route::get('/', [PromotionController::class, 'view'])->name('view');

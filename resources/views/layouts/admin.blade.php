@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>@yield('title', 'CMS')</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('cms-v1.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ time() }}">
     {{-- Fonts --}}
     <link href="https://fonts.googleapis.com/css2?family=Prompt&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">

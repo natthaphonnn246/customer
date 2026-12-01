@@ -46,16 +46,17 @@
         tableBody.innerHTML = "";
         data_row.forEach(rowd => {
 
-            console.log(data.setting);
+            // console.log(data.setting);
          /*    console.log(rowd.last_activity);
             console.log(data[1]); */
 
-            const count_time = (data.date.date - rowd.last_activity)/60;
-            console.log(count_time);
+            // idle_seconds = วินาทีที่ไม่ได้ใช้งาน (null = ไม่เคยใช้งาน)
+            const idle = rowd.idle_seconds === null ? null : Number(rowd.idle_seconds);
+            const count_time = idle === null ? Infinity : Math.floor(idle / 60); // นาที
 
             const row = document.createElement("tr");
-        
-                if(data.date.date - rowd.last_activity < 300) {
+
+                if(idle !== null && idle < 300) {
 
                     if(data.setting == 1) {
                         row.innerHTML = `<td scope="row" class="text-gray-400 text-left px-3 py-4 !text-gray-500">${start++}</td>

@@ -1,0 +1,37 @@
+name: customer
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: customer_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vmdrug_customer
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3309:3306"
+    volumes:
+      - customer_mysql_data:/var/lib/mysql
+    networks:
+      - customer-local
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: customer_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8093:80"
+    networks:
+      - customer-local
+
+volumes:
+  customer_mysql_data:
+
+networks:
+  customer-local:
+    driver: bridge

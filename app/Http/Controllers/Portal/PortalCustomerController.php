@@ -203,226 +203,116 @@ class PortalCustomerController
     //singin customer;
     public function signin(Request $request)
     {
-        // dd($request->customer_code);
-        // date_default_timezone_set("Asia/Bangkok");
-
-        if($request->has('submit_form'))
-        {
-
-          /*   $request->validate([
-                'customer_code' => 'required|max: 4',
-            ]); */
-
-            $userId = Auth::user()?->user_id;
-
-            $customer_name = $request->customer_name;
-            // $price_level = $request->price_level;
-            $price_level = '5';
-
-            $email = $request->email;
-            if($email == null) {
-                $email = '';
-            }
-
-            $phone = $request->phone;
-            if($phone == null) {
-                $phone = '';
-            }
-
-            $telephone = $request->telephone;
-            $address = $request->address;
-            $province = $request->province;
-            $amphur = $request->amphur;
-            $district = $request->district;
-            $zip_code = $request->zip_code;
-
-            $sale_area = $request->sale_area;
-            if($sale_area == null) {
-                $sale_area = '';
-            }
-
-            $text_area = $request->text_add;
-            if($text_area == null) {
-                $text_area = '';
-            }
-
-            $cert_number = $request->cert_number;
-            if($cert_number == null) {
-                $cert_number = '';
-            }
-
-          /*   $register_by = $request->register_by;
-            if($register_by == null) {
-                $register_by = '';
-            } */
-
-            $admin_area = $request->admin_area;
-            if($admin_area == null) {
-                $admin_area = '';
-            }
-            $cert_store = $request->file('cert_store');
-            $cert_medical = $request->file('cert_medical');
-            $cert_commerce = $request->file('cert_commerce');
-            $cert_vat = $request->file('cert_vat');
-            $cert_id = $request->file('cert_id');
-
-            $cert_expire = $request->cert_expire;
-            // $status = 'รอดำเนินการ';
-            $status = 'ลงทะเบียนใหม่';
-            $purchase = $request->purchase;
-        }   
-
-            if (!empty($request->customer_code)) {
-                $customer_code = $request->customer_code;
-                $customer_id   = $request->customer_code;
-            } else {
-                $tempCode = 'TMP-' . now()->format('ymdHis') . rand(10, 99);
-                $customer_code = $tempCode;
-                $customer_id   = $tempCode;
-            }
-        
-            if($cert_store != '' && $customer_id != '')
-            {
-                // $image_cert_store = $request->file('cert_store')->storeAs('img_certstore', $customer_id.'_certstore.jpg');
-                $image_cert_store = $request->file('cert_store')->storeAs('img_certstore', $customer_name.'_certstore.jpg', 'cert_image');
-            } else {
-                $image_cert_store = '';
-            }
-
-            if($cert_medical != '' && $customer_id != '')
-            {
-                $image_cert_medical = $request->file('cert_medical')->storeAs('img_certmedical', $customer_name.'_certmedical.jpg', 'cert_image');
-            } else {
-                $image_cert_medical = '';
-            }
-
-            if($cert_commerce != '' && $customer_id != '')
-            {
-                $image_cert_commerce = $request->file('cert_commerce')->storeAs('img_certcommerce', $customer_name.'_certcommerce.jpg', 'cert_image');
-            } else {
-                $image_cert_commerce = '';
-            }
-
-            if($cert_vat != '' && $customer_id != '')
-            {
-                $image_cert_vat = $request->file('cert_vat')->storeAs('img_certvat', $customer_name.'_certvat.jpg', 'cert_image');
-            } else {
-                $image_cert_vat = '';
-            }
-
-            if($cert_id != '' && $customer_id != '')
-            {
-                $image_cert_id = $request->file('cert_id')->storeAs('img_certid', $customer_name.'_certid.jpg', 'cert_image');
-            } else {
-                $image_cert_id = '';
-            }
-
-            $province_master = DB::table('provinces')->select('id', 'name_th')->whereIn('id', [$province])->get();
-            foreach ($province_master as $row)
-            {
-                $province_row = $row->name_th;
-            }
-
-            $delivery_by = $request->delivery_by;
-
-            $register_by = Auth::user()->name;
-
-       /*  $customer = new Customer;
-        $customer->customer_code = $request->customer_code;
-        $customer->save(); */
-
-        $customer = Customer::where('customer_code', $customer_code)->first();
-        // dd($customer);
-
-        $baseSlug = 'customer-' . Str::uuid();
-
-        if($customer == null)
-        {
-            Customer::create([
-
-                        'customer_id' => $customer_id,
-                        'customer_code' => $customer_code,
-                        'customer_name' => $customer_name,
-                        'price_level' => $price_level,
-                        'email' => $email,
-                        'phone' => $phone,
-                        'telephone' => $telephone,
-                        'address' => $address,
-                        'province' =>  $province_row,
-                        'amphur' => $amphur,
-                        'district' => $district,
-                        'zip_code' => $zip_code,
-                        'geography' => '',
-                        'admin_area' => $admin_area,
-                        'sale_area' => $sale_area,
-                        'text_area' => $text_area,
-                        'text_admin' => '',
-                        'cert_store' => $image_cert_store,
-                        'cert_medical' =>  $image_cert_medical,
-                        'cert_commerce' => $image_cert_commerce,
-                        'cert_vat' => $image_cert_vat,
-                        'cert_id' => $image_cert_id,
-                        'cert_number' => $cert_number,
-                        'cert_expire' => $cert_expire,
-                        'status' => $status,
-                        'password' => '',
-                        'status_update' => '',
-                        'type' => '',
-                        'register_by' => $register_by,
-                        'customer_status' => 'inactive',
-                        'status_user' => '',
-                        'delivery_by' => $delivery_by,
-                        'points' => '0',
-                        'add_license' => 'ไม่ระบุ',
-                        'purchase'    => $purchase,
-                        'status_vat'  => $request->status_vat,
-                        'status_web'  => 0,
-                        'status_sap'  => 0,
-                        'user_id'     => $userId,
-                        'slug'        => $baseSlug,
-                        'sap_send_line' => 0,
-                        'web_send_line' => 0,
-
-                        // 'maintenance_status' => '',
-                        // 'allowed_maintenance' => '',
-
-                    ]);
-
-        } else {
-
-            return back()->with('error_code', 'ลงทะเบียนไม่สำเร็จ กรุณาตรวจสอบอีกรอบครับ');
-
+        if (!$request->has('submit_form')) {
+            return;
         }
 
-           // $status = Customer::findOrFail($id);
-           $status = Customer::where('customer_code', $customer_code)->first();
-           $created_at = $status?->created_at;
-        //    dd($status->status);
+        // กำหนด customer_code ก่อน เพราะใช้ในหลายที่
+        $customerCode = !empty($request->customer_code)
+            ? $request->customer_code
+            : 'TMP-' . now()->format('ymdHis') . rand(10, 99);
 
-           if ($status->status === 'ลงทะเบียนใหม่') {
-               
-            //    $checkUpdate = 'register';
-               Mail::to('vmdrugcenter2019@gmail.com')->queue(new RegisterUpdatedMail($status->customer_code));
+        // ตรวจ duplicate ก่อนทำอะไรเลย — ไม่ต้อง upload ไฟล์ถ้าจะ fail
+        if (Customer::where('customer_code', $customerCode)->exists()) {
+            return back()->with('error_code', 'ลงทะเบียนไม่สำเร็จ กรุณาตรวจสอบอีกรอบครับ');
+        }
 
-               //not queue;
-               /* Mail::to('vmdrugcenter2019@gmail.com')->send(new StatusUpdatedMail($status->id)); */
+        $customerName = $request->customer_name;
 
-               $lineUserId = Auth::user()?->line_user_id;
+        //  Upload ไฟล์ทีเดียว ลด code ซ้ำจาก 5 ก้อนเหลือ 1 loop
+        $certFields = ['cert_store', 'cert_medical', 'cert_commerce', 'cert_vat', 'cert_id'];
+        $certDirs   = [
+            'cert_store'    => 'img_certstore',
+            'cert_medical'  => 'img_certmedical',
+            'cert_commerce' => 'img_certcommerce',
+            'cert_vat'      => 'img_certvat',
+            'cert_id'       => 'img_certid',
+        ];
+        $certSuffixes = [
+            'cert_store'    => '_certstore.jpg',
+            'cert_medical'  => '_certmedical.jpg',
+            'cert_commerce' => '_certcommerce.jpg',
+            'cert_vat'      => '_certvat.jpg',
+            'cert_id'       => '_certid.jpg',
+        ];
 
-                if ($lineUserId) {
-                    app(MessageApiService::class)
-                        ->sendRegisterSuccess(
-                            $lineUserId, 
-                            $customer_name,  
-                            $register_by,
-                            $created_at
-                        );
-                }
+        $certPaths = [];
+        foreach ($certFields as $field) {
+            $certPaths[$field] = $request->file($field)
+                ? $request->file($field)->storeAs($certDirs[$field], $customerName . $certSuffixes[$field], 'cert_image')
+                : '';
+        }
 
-           }
+        //ดึงชื่อจังหวัดครั้งเดียว ใช้ value() แทน get()+foreach
+        $provinceName = DB::table('provinces')
+            ->where('id', $request->province)
+            ->value('name_th') ?? '';
+
+        $userId      = Auth::user()?->user_id; // users.user_id (เช่น '9011') ไม่ใช่ users.id
+        $registerBy  = Auth::user()->name;
+
+        // 6. สร้าง Customer
+        Customer::create([
+            'customer_id'    => $customerCode,
+            'customer_code'  => $customerCode,
+            'customer_name'  => $customerName,
+            'price_level'    => '5',
+            'email'          => $request->email ?? '',
+            'phone'          => $request->phone ?? '',
+            'telephone'      => $request->telephone,
+            'address'        => $request->address,
+            'province'       => $provinceName,
+            'amphur'         => $request->amphur,
+            'district'       => $request->district,
+            'zip_code'       => $request->zip_code,
+            'geography'      => '',
+            'admin_area'     => $request->admin_area ?? '',
+            'sale_area'      => $request->sale_area ?? '',
+            'text_area'      => $request->text_add ?? '',
+            'text_admin'     => '',
+            'cert_store'     => $certPaths['cert_store'],
+            'cert_medical'   => $certPaths['cert_medical'],
+            'cert_commerce'  => $certPaths['cert_commerce'],
+            'cert_vat'       => $certPaths['cert_vat'],
+            'cert_id'        => $certPaths['cert_id'],
+            'cert_number'    => $request->cert_number ?? '',
+            'cert_expire'    => $request->cert_expire,
+            'status'         => 'ลงทะเบียนใหม่',
+            'password'       => '',
+            'status_update'  => '',
+            'type'           => '',
+            'register_by'    => $registerBy,
+            'customer_status'=> 'inactive',
+            'status_user'    => '',
+            'delivery_by'    => $request->delivery_by,
+            'points'         => '0',
+            'add_license'    => 'ไม่ระบุ',
+            'purchase'       => $request->purchase,
+            'status_vat'     => $request->status_vat,
+            'status_web'     => 0,
+            'status_sap'     => 0,
+            'user_id'        => $userId,
+            'slug'           => 'customer-' . Str::uuid(),
+            'sap_send_line'  => 0,
+            'web_send_line'  => 0,
+        ]);
+
+        //ดึง record ที่เพิ่งสร้าง (1 query แทน 2)
+        $customer = Customer::where('customer_code', $customerCode)->first();
+
+        //ส่ง notification
+        Mail::to('vmdrugcenter2019@gmail.com')->queue(new RegisterUpdatedMail($customerCode));
+
+        if ($lineUserId = Auth::user()?->line_user_id) {
+            app(MessageApiService::class)->sendRegisterSuccess(
+                $lineUserId,
+                $customerName,
+                $registerBy,
+                $customer->created_at
+            );
+        }
 
         return back()->with('success', 'ลงทะเบียนสำเร็จ กรุณาติดต่อผู้ดูแลด้วยครับ');
-
     }
 
     //portal/customer;
@@ -627,7 +517,7 @@ class PortalCustomerController
     }
     
     //portal/customer/status/{status_custoemr};
-    public function customerViewEdit(Request $request, $status_customer)
+    public function customerViewEdit(Request $request, string $status_customer)
     {
         // dd($status_customer);
 
@@ -1160,7 +1050,7 @@ class PortalCustomerController
         }
     }
 
-    public function customerEdit(Request $request, $id) 
+    public function customerEdit(Request $request, string $id) 
     {
 
         $adminArea = Auth::user()->admin_area;
@@ -1170,28 +1060,24 @@ class PortalCustomerController
         $status_all = DB::table('customers')->select('status')
                     ->where('admin_area', $adminArea)
                     ->whereNotIn('customer_status', ['inactive'])
-                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                     ->whereNotIn('customer_id', $code_notin)
                     ->count();
 
         $status_waiting = DB::table('customers')->where('admin_area', $adminArea)
                         ->where('status', 'รอดำเนินการ')
                         ->whereNotIn('customer_status', ['inactive'])
-                        // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                         ->whereNotIn('customer_id', $code_notin)
                         ->count();
-                        // dd($count_waiting);
+                 
         $status_action = DB::table('customers')->where('admin_area', $adminArea)
                         ->where('status', 'ต้องดำเนินการ')
                         ->whereNotIn('customer_status', ['inactive'])
-                        // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                         ->whereNotIn('customer_id', $code_notin)
                         ->count();
 
         $status_completed = DB::table('customers')->where('admin_area', $adminArea)
                         ->where('status', 'ดำเนินการแล้ว')
                         ->whereNotIn('customer_status', ['inactive'])
-                        // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                         ->whereNotIn('customer_id', $code_notin)
                         ->count();
 
@@ -1268,117 +1154,86 @@ class PortalCustomerController
                                                     ));
     }
     //update customer;
-    public function updateEdit(Request $request, $id)
+    public function updateEdit(Request $request, int $id)
     {
+        $phone = $request->phone ?? '';
+        $telephone = $request->telephone ?? '';
+        $address = $request->address;
+        $province = $request->province;
+        $amphur = $request->amphur;
+        $district = $request->district;
+        $zip_code = $request->zip_code;
 
+        $email = $request->email ?? '';
+        $cert_number = $request->cert_number ?? '';
+        $cert_expire = $request->cert_expire ?? '';
 
-                $phone = $request->phone;
-                if($phone == null) {
-                    $phone = '';
-                }
-                $telephone = $request->telephone;
-                if($telephone == null) {
-                    $telephone = '';
-                }
-                $address = $request->address;
-                $province = $request->province;
-                $amphur = $request->amphur;
-                $district = $request->district;
-                $zip_code = $request->zip_code;
+        $province_master = DB::table('provinces')->select('id', 'name_th', 'geography_id')->where('id', $province)->first();
+        $province_row = $province_master->name_th;
 
-                $email = $request->email;
-                if($email == null) {
-                    $email = '';
-                }
- 
-                $cert_number = $request->cert_number;
-                if($cert_number == null) {
-                    $cert_number = '';
-                }
+        if(!empty($province_row)) {
+            $geography_id = $province_master->geography_id;
+            $geography = DB::table('geographies')->select('name')->where('id', $geography_id)->first();
+            $geography_name = $geography->name;
 
-                $cert_expire = $request->cert_expire;
-                if($cert_expire == null) {
-                    $cert_expire = '';
-                }
+        } else {
+            $geography_name = $request->geography;
+        }
+        $delivery_by = $request->delivery_by;
 
-                $province_master = DB::table('provinces')->select('id', 'name_th', 'geography_id')->where('id', $province)->first();
-                $province_row = $province_master->name_th;
+        $purchase = $request->purchase;
 
-                if(!empty($province_row)) {
-                    $geography_id = $province_master->geography_id;
-                    $geography = DB::table('geographies')->select('name')->where('id', $geography_id)->first();
-                    $geography_name = $geography->name;
+        $update_by = Auth::user()?->user_id;
 
-                } else {
-                    $geography_name = $request->geography;
-                }
-                $delivery_by = $request->delivery_by;
+        Customer::where('id', $id)
+                ->update ([
 
-                $purchase = $request->purchase;
+                    'email'         => $email,
+                    'phone'         => $phone,
+                    'telephone'     => $telephone,
+                    'address'       => $address,
+                    'province'      => $province_row,
+                    'amphur'        => $amphur,
+                    'district'      => $district,
+                    'zip_code'      => $zip_code,
+                    'geography'     => $geography_name,
+                    'cert_number'   => $cert_number,
+                    'cert_expire'   => $cert_expire,
+                    'status_update' => 'updated',
+                    'delivery_by'   => $delivery_by,
+                    'purchase'      => $purchase,
+                    'update_by'     => $update_by,
+            
+            ]);
 
-                $update_by = Auth::user()?->user_id;
+            $status = Customer::findOrFail($id);
+            // dd($status->id);
 
-            Customer::where('id', $id)
-                    ->update ([
+            if ($status->status_update === 'updated') {
+                
+                $checkUpdate = 'submit';
+                Mail::to('vmdrugcenter2019@gmail.com')->queue(new StatusUpdatedMail($status->id,$checkUpdate));
 
-                            'email'         => $email,
-                            'phone'         => $phone,
-                            'telephone'     => $telephone,
-                            'address'       => $address,
-                            'province'      => $province_row,
-                            'amphur'        => $amphur,
-                            'district'      => $district,
-                            'zip_code'      => $zip_code,
-                            'geography'     => $geography_name,
-                            'cert_number'   => $cert_number,
-                            'cert_expire'   => $cert_expire,
-                            'status_update' => 'updated',
-                            'delivery_by'   => $delivery_by,
-                            'purchase'      => $purchase,
-                            'update_by'      => $update_by,
-                    
-                    ]);
+            }
+            
+        $check_customer_id = Customer::select('id', 'slug')->where('id', $id)->first();
+        $customer_id =  $check_customer_id->id;
 
-                    $status = Customer::findOrFail($id);
-                    // dd($status->id);
+        $slug = $check_customer_id->slug;
 
-                    if ($status->status_update === 'updated') {
-                        
-                        $checkUpdate = 'submit';
-                        Mail::to('vmdrugcenter2019@gmail.com')->queue(new StatusUpdatedMail($status->id,$checkUpdate));
-
-                        //not queue;
-                        /* Mail::to('vmdrugcenter2019@gmail.com')->send(new StatusUpdatedMail($status->id)); */
-
-                    }
-                    
-        
-             /*    return response()->json([
-                    'message' => 'อัปเดตสถานะเรียบร้อย (ส่งอีเมลในคิวแล้ว)',
-                    'order'   => $order
-                ]); */
-
-                // usleep(100000);
-                // check user id;
-                $check_customer_id = Customer::select('id', 'slug')->where('id', $id)->first();
-                $customer_id =  $check_customer_id->id;
-
-                $slug = $check_customer_id->slug;
-
-                if ($customer_id == $id)
-                {
-                    // echo 'success';
-                    return redirect('/portal/customer/'.$slug)->with('status', 'updated_success');
-                }
-                else {
-                    // echo 'fail';
-                    return redirect('/portal/customer/'.$slug)->with('status', 'updated_fail');
-                }
+        if ($customer_id == $id)
+        {
+            // echo 'success';
+            return redirect('/portal/customer/'.$slug)->with('status', 'updated_success');
+        }
+        else {
+            // echo 'fail';
+            return redirect('/portal/customer/'.$slug)->with('status', 'updated_fail');
+        }
             
     }
-
     //update image;
-    public function certStore(Request $request, $id)
+    public function certStore(Request $request, string $id)
     {
 
             if($request->has('submit_store'))
@@ -1401,11 +1256,8 @@ class PortalCustomerController
 
                 Customer::where('customer_id', $id)
                         ->update ([
-
-                            // 'cert_store' => "storage/".$image_cert_store,
                             'cert_store' => $image_cert_store,
                             'status_update' => 'updated',
-
                         ]);
 
                 // $status = Customer::findOrFail($id);
@@ -1417,16 +1269,13 @@ class PortalCustomerController
                     $checkUpdate = 'certstore';
                     Mail::to('vmdrugcenter2019@gmail.com')->queue(new StatusUpdatedMail($status->id, $checkUpdate));
 
-                    //not queue;
-                    /* Mail::to('vmdrugcenter2019@gmail.com')->send(new StatusUpdatedMail($status->id)); */
-
                 }
 
             }
             return back();
     }
 
-    public function certMedical(Request $request, $id)
+    public function certMedical(Request $request, string $id)
     {
 
             if($request->has('submit_medical'))
@@ -1472,7 +1321,7 @@ class PortalCustomerController
             return back();
     }
 
-    public function certCommerce(Request $request, $id)
+    public function certCommerce(Request $request, string $id)
     {
 
             if($request->has('cert_commerce'))
@@ -1517,7 +1366,7 @@ class PortalCustomerController
             return back();
     }
 
-    public function certVat(Request $request, $id)
+    public function certVat(Request $request, string $id)
     {
 
             if($request->has('submit_vat'))
@@ -1561,7 +1410,7 @@ class PortalCustomerController
             return back();
     }
 
-    public function certId(Request $request, $id)
+    public function certId(Request $request, string $id)
     {
 
             if($request->has('submit_id'))
@@ -2147,9 +1996,6 @@ class PortalCustomerController
                                                                                         'pur_report'
                                                                                     ));
             }
-
-        
-
     }
 
     public function purchaseOrder(Request $request)
@@ -2216,28 +2062,24 @@ class PortalCustomerController
          $status_all = DB::table('customers')->select('status')
                                  ->where('admin_area', $id)
                                  ->whereNotIn('customer_status', ['inactive'])
-                                 // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                                  ->whereNotIn('customer_id', $code_notin)
                                  ->count();
  
          $status_waiting = DB::table('customers')->where('admin_area', $id)
                                      ->where('status', 'รอดำเนินการ')
                                      ->whereNotIn('customer_status', ['inactive'])
-                                     // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                                      ->whereNotIn('customer_id', $code_notin)
                                      ->count();
                                      // dd($count_waiting);
          $status_action = DB::table('customers')->where('admin_area', $id)
                                      ->where('status', 'ต้องดำเนินการ')
                                      ->whereNotIn('customer_status', ['inactive'])
-                                     // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                                      ->whereNotIn('customer_id', $code_notin)
                                      ->count();
  
          $status_completed = DB::table('customers')->where('admin_area', $id)
                                      ->where('status', 'ดำเนินการแล้ว')
                                      ->whereNotIn('customer_status', ['inactive'])
-                                     // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
                                      ->whereNotIn('customer_id', $code_notin)
                                      ->count();
  
@@ -2281,258 +2123,183 @@ class PortalCustomerController
                                              ));
      
     }
-
     public function protalTypeKhoryor(Request $request)
     {
-        $from = $request->from ?? date('Y-m-d');
-        $to   = $request->to ?? date('Y-m-d');
-        $generic = $request->generic ?: 'ไม่ระบุ'; 
-        $product = $request->product ?: 'ไม่ระบุ'; 
-        
         $keyword = $request->keyword;
-        //notin code;
-        $code_notin = ['0000', '4494', '7787', '9000', '9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011'];
-
-        $id = $request->user()->admin_area;
-        $code = $request->user()->user_code;
-
-        $user_name = User::select('name', 'admin_area','user_code', 'rights_area')->where('user_code', $code)->first();
-        $status_all = DB::table('customers')->select('status')
-                                ->where('admin_area', $id)
-                                ->whereNotIn('customer_status', ['inactive'])
-                                // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                ->whereNotIn('customer_id', $code_notin)
-                                ->count();
-
-        $status_waiting = DB::table('customers')->where('admin_area', $id)
-                                    ->where('status', 'รอดำเนินการ')
-                                    ->whereNotIn('customer_status', ['inactive'])
-                                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                    ->whereNotIn('customer_id', $code_notin)
-                                    ->count();
-                                    // dd($count_waiting);
-        $status_action = DB::table('customers')->where('admin_area', $id)
-                                    ->where('status', 'ต้องดำเนินการ')
-                                    ->whereNotIn('customer_status', ['inactive'])
-                                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                    ->whereNotIn('customer_id', $code_notin)
-                                    ->count();
-
-        $status_completed = DB::table('customers')->where('admin_area', $id)
-                                    ->where('status', 'ดำเนินการแล้ว')
-                                    ->whereNotIn('customer_status', ['inactive'])
-                                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                    ->whereNotIn('customer_id', $code_notin)
-                                    ->count();
-
-        $status_alert = $status_waiting + $status_action;
-
-
-        $category = Category::orderBy('categories_id', 'ASC')->get();
-
-        $cate_id = $request->cate_id;
-        // dd($cate_id);
-
-                    $results = collect();
-
-                    if (isset($cate_id)) {
-                       /*  $products = DB::table('products as p')
-                            ->select('product_id', 'product_name', 'generic_name', 'khor_yor_2')
-                            ->where('khor_yor_2', 1)
-                            ->where('category', $cate_id)
-                            ->orderBy('product_id', 'ASC')
-                            ->get(); */
-
-                            DB::table('products as p')
-                                ->select('product_id', 'product_name', 'generic_name', 'khor_yor_2')
-                                ->where('khor_yor_2', 1)
-                                ->where('category', $cate_id)
-                                ->orderBy('product_id', 'ASC')
-                                ->chunk(1000, function ($products) use (&$results) {
-
-                                        // รวมข้อมูลแต่ละ chunk เข้า collection หลัก
-                                        $results = $results->merge($products);
-                                });
-                              
-                    } else {
-     
-                            DB::table('products as p')
-                                ->where('khor_yor_2', 1)
-                                ->select('product_id', 'product_name', 'generic_name', 'khor_yor_2')
-                                ->when($keyword, function ($query) use ($keyword) {
-                                    $query->where(function ($q) use ($keyword) {
-                                        $q->where('product_id', 'like', "%{$keyword}%")
-                                        ->orWhere('product_name', 'like', "%{$keyword}%");
-                                    });
-                                })
-                                ->orderBy('product_id', 'ASC')
-                                ->chunk(1000, function ($products) use (&$results) {
-
-                                        // รวมข้อมูลแต่ละ chunk เข้า collection หลัก
-                                        $results = $results->merge($products);
-                                });
-
-                                // Pagination
-                                $row_perPage = 50;
-                                $row_page = request()->get('page', 1);
-                                $total = $results->count();
-                                $row_total_page = ceil($total / $row_perPage);
-                                $row_start = $start = ($row_page - 1) * $row_perPage + 1;
-
-                                // ดึงข้อมูลเฉพาะหน้าที่ต้องการ
-                                $results = $results->slice(($row_page - 1) * $row_perPage, $row_perPage)->values();
- 
-                    }
-
-                    $perPage = isset($cate_id) ? '' : $row_perPage;
-                    $page = isset($cate_id) ? '' : $row_page;
-                    $total_page = isset($cate_id) ? 1 : $row_total_page;
-                    $start = isset($cate_id) ? 1 : $row_start;
-                    $currentCateId = $cate_id ?? '';
-                    
-                    return view('portal/portal-product-khoryor', compact(
-                                'user_name', 
-                                'status_all', 
-                                'status_waiting', 
-                                'status_action', 
-                                'status_completed', 
-                                'status_alert',
-                                'category',
-                                'total_page',
-                                'page',
-                                'start',
-                                'currentCateId'
-                            ), ['khor_yor_2' => $results]);
-                
+        $cateId  = $request->cate_id;
+    
+        $code_notin = [
+            '0000','4494','7787','9000','9001','9002','9003','9004',
+            '9005','9006','9007','9008','9009','9010','9011'
+        ];
+    
+        $authUser  = $request->user();
+        $adminArea = $authUser->admin_area;
+    
+        // ถ้า User model มี field ครบ ตัด query นี้ทิ้งได้เลย ใช้ $authUser แทน
+        $user_name = User::select('name', 'admin_area', 'user_code', 'rights_area')
+            ->where('user_code', $authUser->user_code)
+            ->first();
+    
+        // 4 queries → 1 query
+        $statusCounts = DB::table('customers')
+            ->where('admin_area', $adminArea)
+            ->whereNotIn('customer_status', ['inactive'])
+            ->whereNotIn('customer_id', $code_notin)
+            ->selectRaw("
+                COUNT(*)                               as total,
+                SUM(status = 'รอดำเนินการ')            as waiting,
+                SUM(status = 'ต้องดำเนินการ')          as action,
+                SUM(status = 'ดำเนินการแล้ว')          as completed
+            ")
+            ->first();
+    
+        $status_all       = (int) $statusCounts->total;
+        $status_waiting   = (int) $statusCounts->waiting;
+        $status_action    = (int) $statusCounts->action;
+        $status_completed = (int) $statusCounts->completed;
+        $status_alert     = $status_waiting + $status_action;
+    
+        $category = Category::orderBy('categories_id')->get();
+    
+        // Base product query
+        $productQuery = DB::table('products')
+            ->select('product_id', 'product_name', 'generic_name', 'khor_yor_2')
+            ->where('khor_yor_2', 1)
+            ->orderBy('product_id');
+    
+        if (isset($cateId)) {
+            // กรอง category — โหลดทั้งหมด ไม่ paginate (เหมือนเดิม)
+            $results    = $productQuery->where('category', $cateId)->get();
+            $total_page = 1;
+            $page       = '';
+            $start      = 1;
+            $perPage    = '';
+        } else {
+            // keyword search + paginate ด้วย offset/limit แทน chunk+slice
+            if ($keyword) {
+                $productQuery->where(function ($q) use ($keyword) {
+                    $q->where('product_id',    'like', "%{$keyword}%")
+                      ->orWhere('product_name', 'like', "%{$keyword}%");
+                });
+            }
+    
+            $perPage    = 50;
+            $page       = (int) $request->get('page', 1);
+            $total      = (clone $productQuery)->count();
+            $total_page = (int) ceil($total / $perPage);
+            $start      = ($page - 1) * $perPage + 1;
+    
+            $results = $productQuery
+                ->offset(($page - 1) * $perPage)
+                ->limit($perPage)
+                ->get();
+        }
+    
+        $currentCateId = $cateId ?? '';
+    
+        return view('portal/portal-product-khoryor', compact(
+            'user_name',
+            'status_all',
+            'status_waiting',
+            'status_action',
+            'status_completed',
+            'status_alert',
+            'category',
+            'total_page',
+            'page',
+            'start',
+            'currentCateId',
+            'perPage'
+        ), ['khor_yor_2' => $results]);
     }
-
     public function protalTypeSomphor(Request $request)
     {
-        $from = $request->from ?? date('Y-m-d');
-        $to   = $request->to ?? date('Y-m-d');
-        $generic = $request->generic ?: 'ไม่ระบุ'; 
-        $product = $request->product ?: 'ไม่ระบุ'; 
-        
         $keyword = $request->keyword;
-        //notin code;
-        $code_notin = ['0000', '4494', '7787', '9000', '9001', '9002', '9003', '9004', '9005', '9006', '9007', '9008', '9009', '9010', '9011'];
-
-        $id = $request->user()->admin_area;
-        $code = $request->user()->user_code;
-
-        $user_name = User::select('name', 'admin_area','user_code', 'rights_area')->where('user_code', $code)->first();
-        $status_all = DB::table('customers')->select('status')
-                                ->where('admin_area', $id)
-                                ->whereNotIn('customer_status', ['inactive'])
-                                // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                ->whereNotIn('customer_id', $code_notin)
-                                ->count();
-
-        $status_waiting = DB::table('customers')->where('admin_area', $id)
-                                    ->where('status', 'รอดำเนินการ')
-                                    ->whereNotIn('customer_status', ['inactive'])
-                                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                    ->whereNotIn('customer_id', $code_notin)
-                                    ->count();
-                                    // dd($count_waiting);
-        $status_action = DB::table('customers')->where('admin_area', $id)
-                                    ->where('status', 'ต้องดำเนินการ')
-                                    ->whereNotIn('customer_status', ['inactive'])
-                                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                    ->whereNotIn('customer_id', $code_notin)
-                                    ->count();
-
-        $status_completed = DB::table('customers')->where('admin_area', $id)
-                                    ->where('status', 'ดำเนินการแล้ว')
-                                    ->whereNotIn('customer_status', ['inactive'])
-                                    // ->whereNotIn('customer_id', ['0000', '4494', '7787', '9000'])
-                                    ->whereNotIn('customer_id', $code_notin)
-                                    ->count();
-
-        $status_alert = $status_waiting + $status_action;
-
-
-        $category = Category::orderBy('categories_id', 'ASC')->get();
-
-        $cate_id = $request->cate_id;
-        // dd($cate_id);
-
-                    $results = collect();
-
-                    if (isset($cate_id)) {
-
-                            DB::table('products as p')
-                                ->select(
-                                        'product_id', 
-                                        'product_name', 
-                                        'generic_name', 
-                                        'som_phor_2'
-                                        )
-                                ->where('som_phor_2', 1)
-                                ->where('category', $cate_id)
-                                ->orderBy('product_id', 'ASC')
-                                ->chunk(1000, function ($products) use (&$results) {
-
-                                        // รวมข้อมูลแต่ละ chunk เข้า collection หลัก
-                                        $results = $results->merge($products);
-                                });
-                              
-                    } else {
-                        
-                            DB::table('products as p')
-                                ->where('som_phor_2', 1)
-                                ->select(
-                                        'product_id', 
-                                        'product_name', 
-                                        'generic_name', 
-                                        'som_phor_2'
-                                        )
-                                ->when($keyword, function ($query) use ($keyword) {
-                                    $query->where(function ($q) use ($keyword) {
-                                        $q->where('product_id', 'like', "%{$keyword}%")
-                                        ->orWhere('product_name', 'like', "%{$keyword}%");
-                                    });
-                                })
-                                ->orderBy('product_id', 'ASC')
-                                ->chunk(1000, function ($products) use (&$results) {
-
-                                        // รวมข้อมูลแต่ละ chunk เข้า collection หลัก
-                                        $results = $results->merge($products);
-                                });
-
-                                // Pagination
-                                $row_perPage = 50;
-                                $row_page = request()->get('page', 1);
-                                $total = $results->count();
-                                $row_total_page = ceil($total / $row_perPage);
-                                $row_start = $start = ($row_page - 1) * $row_perPage + 1;
-
-                                // ดึงข้อมูลเฉพาะหน้าที่ต้องการ
-                                $results = $results->slice(($row_page - 1) * $row_perPage, $row_perPage)->values();
-                       
-              
-                    }
-
-                    $perPage = isset($cate_id) ? '' : $row_perPage;
-                    $page = isset($cate_id) ? '' : $row_page;
-                    $total_page = isset($cate_id) ? 1 : $row_total_page;
-                    $start = isset($cate_id) ? 1 : $row_start;
-                    $currentCateId = $cate_id ?? '';
-
-                    return view('portal/portal-product-somphor', compact(
-                                'user_name', 
-                                'status_all', 
-                                'status_waiting', 
-                                'status_action', 
-                                'status_completed', 
-                                'status_alert',
-                                'category',
-                                'total_page',
-                                'page',
-                                'start',
-                                'currentCateId'
-                            ), ['somphor_2' => $results]);
-        
+        $cateId  = $request->cate_id;
+    
+        $code_notin = [
+            '0000','4494','7787','9000','9001','9002','9003','9004',
+            '9005','9006','9007','9008','9009','9010','9011'
+        ];
+    
+        $authUser  = $request->user();
+        $adminArea = $authUser->admin_area;
+    
+        $user_name = User::select('name', 'admin_area', 'user_code', 'rights_area')
+            ->where('user_code', $authUser->user_code)
+            ->first();
+    
+        // 4 queries → 1 query
+        $statusCounts = DB::table('customers')
+            ->where('admin_area', $adminArea)
+            ->whereNotIn('customer_status', ['inactive'])
+            ->whereNotIn('customer_id', $code_notin)
+            ->selectRaw("
+                COUNT(*)                               as total,
+                SUM(status = 'รอดำเนินการ')            as waiting,
+                SUM(status = 'ต้องดำเนินการ')          as action,
+                SUM(status = 'ดำเนินการแล้ว')          as completed
+            ")
+            ->first();
+    
+        $status_all       = (int) $statusCounts->total;
+        $status_waiting   = (int) $statusCounts->waiting;
+        $status_action    = (int) $statusCounts->action;
+        $status_completed = (int) $statusCounts->completed;
+        $status_alert     = $status_waiting + $status_action;
+    
+        $category = Category::orderBy('categories_id')->get();
+    
+        // Base product query
+        $productQuery = DB::table('products')
+            ->select('product_id', 'product_name', 'generic_name', 'som_phor_2')
+            ->where('som_phor_2', 1)
+            ->orderBy('product_id');
+    
+        if (isset($cateId)) {
+            // กรอง category — โหลดทั้งหมด ไม่ paginate (เหมือนเดิม)
+            $results    = $productQuery->where('category', $cateId)->get();
+            $total_page = 1;
+            $page       = '';
+            $start      = 1;
+            $perPage    = '';
+        } else {
+            // keyword search + paginate ด้วย offset/limit แทน chunk+slice
+            if ($keyword) {
+                $productQuery->where(function ($q) use ($keyword) {
+                    $q->where('product_id',    'like', "%{$keyword}%")
+                      ->orWhere('product_name', 'like', "%{$keyword}%");
+                });
+            }
+    
+            $perPage    = 50;
+            $page       = (int) $request->get('page', 1);
+            $total      = (clone $productQuery)->count();
+            $total_page = (int) ceil($total / $perPage);
+            $start      = ($page - 1) * $perPage + 1;
+    
+            $results = $productQuery
+                ->offset(($page - 1) * $perPage)
+                ->limit($perPage)
+                ->get();
+        }
+    
+        $currentCateId = $cateId ?? '';
+    
+        return view('portal/portal-product-somphor', compact(
+            'user_name',
+            'status_all',
+            'status_waiting',
+            'status_action',
+            'status_completed',
+            'status_alert',
+            'category',
+            'total_page',
+            'page',
+            'start',
+            'currentCateId',
+            'perPage'
+        ), ['somphor_2' => $results]);
     }
-
 }

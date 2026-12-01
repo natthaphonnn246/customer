@@ -188,10 +188,10 @@ class LogStatusController extends Controller
                                     'user_code', 
                                     'email', 
                                     'name', 
-                                    // 'last_activity', 
-                                    DB::raw('UNIX_TIMESTAMP(last_activity) as last_activity'),
                                     'login_date'
                                 )
+                            // คำนวณวินาทีที่ไม่ได้ใช้งาน เทียบกับเวลาจาก PHP (Asia/Bangkok) เพื่อไม่ให้ขึ้นกับ timezone ของ MySQL
+                            ->selectRaw('TIMESTAMPDIFF(SECOND, last_activity, ?) as idle_seconds', [now()->format('Y-m-d H:i:s')])
                             // ->where('user_id','0000')
                             ->whereNotIn('user_id', $code_notin)
                             // ->where('user_id', '9099')
