@@ -62,18 +62,6 @@ return [
             ]) : [],
         ],
 
-    /*     'sqlsrv2' => [
-             'driver' => 'sqlsrv',
-             'host' => env('DB2_HOST', '192.168.1.136'),
-             'port' => env('DB2_PORT', '1433'),
-             'database' => env('DB2_DATABASE', 'MXMAXX'),
-             'username' => env('DB2_USERNAME', 'wp_conncet'),
-             'password' => env('DB2_PASSWORD', 'Vcare+123456'),
-             'charset' => 'utf8mb4',
-             'collation' => 'utf8mb4_unicode_ci',
-             'trust_server_certificate' => 'true',
-         ],
- */
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
@@ -154,35 +142,6 @@ return [
     |
     */
 
-    /* 'redis' => [
-
-        'client' => env('REDIS_CLIENT', 'phpredis'),
-
-        'options' => [
-            'cluster' => env('REDIS_CLUSTER', 'redis'),
-            'prefix' => env('REDIS_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_database_'),
-        ],
-
-        'default' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
-        ],
-
-        'cache' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'username' => env('REDIS_USERNAME'),
-            'password' => env('REDIS_PASSWORD'),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_CACHE_DB', '1'),
-        ],
-
-    ],
- */
         'redis' => [
 
             'client' => env('REDIS_CLIENT', 'phpredis'),
@@ -192,17 +151,21 @@ return [
             ],
 
             'default' => [
+                'url' => env('REDIS_URL'),
+                'username' => env('REDIS_USERNAME'),
                 'host' => env('REDIS_HOST', '127.0.0.1'),
                 'password' => env('REDIS_PASSWORD', null),
                 'port' => env('REDIS_PORT', 6379),
-                'database' => 0,
+                'database' => env('REDIS_DB', 0),
             ],
 
             'cache' => [
+                'url' => env('REDIS_URL'),
+                'username' => env('REDIS_USERNAME'),
                 'host' => env('REDIS_HOST', '127.0.0.1'),
                 'password' => env('REDIS_PASSWORD', null),
                 'port' => env('REDIS_PORT', 6379),
-                'database' => 1,
+                'database' => env('REDIS_CACHE_DB', 1),
             ],
         ],
 

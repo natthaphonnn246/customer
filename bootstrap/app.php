@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Route;
                             )
                             
                             ->withMiddleware(function (Middleware $middleware) {
+                                $middleware->trustProxies(headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR | \Illuminate\Http\Request::HEADER_X_FORWARDED_HOST | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO);
                                 $middleware->alias([
                                     'role'          => \App\Http\Middleware\RoleAuth::class,
                                     'maintenance'   => \App\Http\Middleware\MaintenanceStatus::class,
