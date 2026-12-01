@@ -7,7 +7,7 @@
         return redirect()->route('login');
     });    
     
-    Route::middleware('statusOnline', 'block.ai')->group(function (){
+    Route::middleware(['statusOnline', 'block.ai'])->group(function (){
 
         //recaptcah v-2;
         // Route::post('/', [RecaptchaV2::class, 'reCaptcha']);
