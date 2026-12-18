@@ -6,7 +6,7 @@
     use App\Http\Controllers\LineController;
 
 //middleware statusOnline;
-Route::middleware('statusOnline', 'block.ai')->group(function (){
+Route::middleware(['statusOnline', 'block.ai'])->group(function (){
 
     Route::get('/signin', [PortalCustomerController::class, 'portalSign'])->middleware('auth', 'status','maintenance')->name('portal.sign');
 
@@ -25,14 +25,14 @@ Route::middleware('statusOnline', 'block.ai')->group(function (){
     Route::post('/portal/signin/create', [PortalCustomerController::class, 'signin']);
 
     //portal-sign;
-    Route::middleware('auth', 'userRole', 'status', 'verified', 'maintenance', 'rights_area', 'checkMenu')->group(function () {
+    Route::middleware(['auth', 'userRole', 'status', 'verified', 'maintenance', 'rights_area', 'checkMenu'])->group(function () {
 
         Route::get('/portal/signin', [PortalCustomerController::class, 'indexPortal'])->name('portal'); //portalSign
         Route::get('/portal/dashboard',[PortalCustomerController::class , 'dashboardCharts']);
 
     });
 
-    Route::name('portal.')->prefix('portal')->middleware('auth', 'userRole', 'status', 'verified', 'maintenance', 'rights_area')->group(function () {
+    Route::name('portal.')->prefix('portal')->middleware(['auth', 'userRole', 'status', 'verified', 'maintenance', 'rights_area'])->group(function () {
         Route::name('customer-detail.')->prefix('customer-detail')->group(function () {
                     Route::post('/upload-store/{id}', [PortalCustomerController::class, 'certStore']);
                     Route::post('/upload-medical/{id}', [PortalCustomerController::class, 'certMedical']);

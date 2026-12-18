@@ -256,17 +256,17 @@ class CustomerController
         $email          = $request->email ?? '';
         $phone          = $request->phone ?? '';
         $telephone      = $request->telephone ?? '';
-        $address        = $request->address;
+        $address        = $request->address ?? '';
         $province       = $request->province;
-        $amphur         = $request->amphur;
-        $district       = $request->district;
-        $zip_code       = $request->zip_code;
+        $amphur         = $request->amphur ?? '';
+        $district       = $request->district ?? '';
+        $zip_code       = $request->zip_code ?? '';
         $sale_area      = $request->sale_area ?? '';
         $admin_area     = $request->admin_area ?? '';
         $text_area      = $request->text_add ?? '';
         $cert_number    = $request->cert_number ?? '';
         $register_by    = $request->register_by ?? '';
-        $cert_expire    = $request->cert_expire;
+        $cert_expire    = $request->cert_expire ?? '';
         $status         = '0';
     
         $certPaths = $this->storeCertImages($request, $customer_id);
@@ -351,12 +351,12 @@ class CustomerController
         if($telephone == null) {
             $telephone = '';
         }
-        $address = $request->address;
+        $address = $request->address ?? '';
         $province = $request->province;
-        $amphur = $request->amphur;
-        $district = $request->district;
-        $zip_code = $request->zip_code;
-        $admin_area = $request->admin_area;
+        $amphur = $request->amphur ?? '';
+        $district = $request->district ?? '';
+        $zip_code = $request->zip_code ?? '';
+        $admin_area = $request->admin_area ?? '';
         $email = $request->email;
         if($email == null) {
             $email = '';
@@ -381,7 +381,7 @@ class CustomerController
         if($password == null) {
             $password = '';
         }
-        $cert_expire = $request->cert_expire;
+        $cert_expire = $request->cert_expire ?? '';
         $status = $request->status;
 
         $status_update = $request->status_update;
@@ -687,18 +687,18 @@ class CustomerController
         $price_level    = $request->price_level;
         $email          = $request->email ?? '';
         $phone          = $request->phone ?? '';
-        $telephone      = $request->telephone; // เดิมไม่มีเช็ก null ถอดค่าตรงๆ ตามโค้ดเดิม
-        $address        = $request->address;
+        $telephone      = $request->telephone ?? '';
+        $address        = $request->address ?? '';
         $province       = $request->province;
-        $amphur         = $request->amphur;
-        $district       = $request->district;
-        $zip_code       = $request->zip_code;
+        $amphur         = $request->amphur ?? '';
+        $district       = $request->district ?? '';
+        $zip_code       = $request->zip_code ?? '';
         $sale_area      = $request->sale_area ?? '';
         $text_area      = $request->text_add ?? '';
         $cert_number    = $request->cert_number ?? '';
         $register_by    = $request->register_by ?? '';
-        $admin_area     = $request->admin_area; // เดิมไม่มีเช็ก null ถอดค่าตรงๆ ตามโค้ดเดิม
-        $cert_expire    = $request->cert_expire;
+        $admin_area     = $request->admin_area ?? '';
+        $cert_expire    = $request->cert_expire ?? '';
         $status         = '0';
     
         $certPaths = $this->storeCertImages($request, $customer_id);
@@ -935,14 +935,14 @@ class CustomerController
 
         $phone = $request->phone ?? '';
         $telephone = $request->telephone ?? '';
-        $address = $request->address;
+        $address = $request->address ?? '';
         $province = $request->province;
-        $amphur = $request->amphur;
-        $district = $request->district;
-        $zip_code = $request->zip_code;
+        $amphur = $request->amphur ?? '';
+        $district = $request->district ?? '';
+        $zip_code = $request->zip_code ?? '';
         $email = $request->email ?? '';
         $cert_number = $request->cert_number ?? '';
-        $cert_expire = $request->cert_expire;
+        $cert_expire = $request->cert_expire ?? '';
 
         $province_master = DB::table('provinces')->select('id', 'name_th', 'geography_id')->where('id', $province)->first();
         $province_row = $province_master->name_th;
