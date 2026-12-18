@@ -236,10 +236,14 @@ class PortalCustomerController
             'cert_id'       => '_certid.jpg',
         ];
 
+        // ชื่อไฟล์: ตัดอักขระควบคุม (tab/ขึ้นบรรทัด ที่ติดมาจาก copy-paste) และ / \ ออก
+        // ไม่งั้น Flysystem จะโยน CorruptedPathDetected → 500
+        $fileBaseName = trim(preg_replace('/\s+/u', ' ', preg_replace('/[\x00-\x1F\x7F\/\\\\]/u', ' ', (string) $customerName)));
+
         $certPaths = [];
         foreach ($certFields as $field) {
             $certPaths[$field] = $request->file($field)
-                ? $request->file($field)->storeAs($certDirs[$field], $customerName . $certSuffixes[$field], 'cert_image')
+                ? $request->file($field)->storeAs($certDirs[$field], $fileBaseName . $certSuffixes[$field], 'cert_image')
                 : '';
         }
 
